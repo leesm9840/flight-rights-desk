@@ -124,14 +124,31 @@ export class LlmClient {
       if (hostOf(this.baseUrl) === "api.anthropic.com") {
         headers["anthropic-dangerous-direct-browser-access"] = "true";
       }
-      const resp = await fetch(`${this.baseUrl}/chat/completions`, {
-        method: "POST",
-        headers,
-        body: JSON.stringify(body),
-        signal,
-      });
+      // A free tier's per-minute limit (Groq's, say) can stop the second call of one
+      // turn. Wait as long as the provider asks, up to 30 seconds, and try twice more.
+      let resp;
+      let txt = "";
+      for (let attempt = 0; ; attempt++) {
+        resp = await fetch(`${this.baseUrl}/chat/completions`, {
+          method: "POST",
+          headers,
+          body: JSON.stringify(body),
+          signal,
+        });
+        if (resp.ok) break;
+        txt = await resp.text().catch(() => "");
+        if (resp.status !== 429 || attempt >= 2) break;
+        const header = Number(resp.headers.get("Retry-After"));
+        const said = /try again in\s+(?:(\d+)m)?([\d.]+)s/i.exec(txt);
+        const seconds = header > 0 ? header : said ? Number(said[1] || 0) * 60 + Number(said[2]) : 10;
+        if (seconds > 30) break;
+        this.trace?.update(span, { retryAfter429: seconds });
+        await new Promise((resolve, reject) => {
+          const timer = setTimeout(resolve, Math.ceil(seconds * 1000) + 250);
+          signal?.addEventListener("abort", () => { clearTimeout(timer); reject(signal.reason); }, { once: true });
+        });
+      }
       if (!resp.ok) {
-        const txt = await resp.text().catch(() => "");
         // A publisher-funded router's plain-text refusal (its free allowance is used
         // up, say) is written for the visitor, so show it as it is. The trace keeps the
         // status, and an empty body falls back to the usual message.
