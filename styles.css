@@ -41,3 +41,9 @@ button:hover{filter:brightness(1.08)}
 code{background:#eef2f6;border-radius:6px;padding:1px 6px}
 footer{padding:24px 20px 48px}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+
+.assistant-key { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin: 12px 0; }
+.assistant-key span { color: #5e5e5a; font-size: 14px; }
+.key-button { background: #0b5d8c; color: #fff; border: 0; border-radius: 10px; padding: 10px 16px; font-weight: 600; font-size: 15px; cursor: pointer; }
+.key-button:hover { background: #094a70; }
+.key-button:focus-visible { outline: 3px solid #f2b705; outline-offset: 2px; }

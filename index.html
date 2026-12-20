@@ -76,6 +76,7 @@
       <h2 id="assistant-heading">Ask the Flight Rights assistant</h2>
       <p>Tell it what happened in your own words. It asks for any missing fact, runs the engine, explains the result with its sources and can draft a claim letter for you to send yourself.</p>
       <p class="assistant-note">Your messages and this page's data go to the LLM provider you choose in the settings below. The assistant cannot send anything or contact an airline.</p>
+      <p class="assistant-key"><button type="button" id="open-ai-settings" class="key-button">🔑 Connect an AI key</button> <span>Free options: Google AI Studio or Groq. Your key stays in this browser.</span></p>
       <p id="assistant-status" role="status">Connecting the assistant… If this message stays, the assistant could not load. You can still use the page directly.</p>
       <div id="agent-app">
         <div data-ns-slot="header"></div>
@@ -121,6 +122,16 @@
     const ul = document.querySelector("#not-covered");
     for (const x of COVERAGE.not_covered) { const li = document.createElement("li"); li.textContent = x; ul.append(li); }
     document.querySelector("#coverage-note").textContent = COVERAGE.note;
+  </script>
+  <script>
+    document.getElementById("open-ai-settings").addEventListener("click", () => {
+      const panel = document.querySelector("#agent-app details.ns-settings");
+      if (!panel) return;
+      panel.open = true;
+      panel.scrollIntoView({ behavior: "smooth", block: "start" });
+      const key = panel.querySelector('input[type="password"], input[placeholder*="API key" i]');
+      if (key) setTimeout(() => key.focus(), 400);
+    });
   </script>
 </body>
 </html>
