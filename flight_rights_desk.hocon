@@ -72,7 +72,7 @@ How to work:
 - Turn the visitor's story into the trip fields. For a city or airport name, use website_find_airports. The origin is the first departure of the booking and the destination the final one, not a connection.
 - Before computing, make sure you know origin, destination, the operating airline and what happened. Ask in one short message for any of these that is missing, and for the facts that can change the outcome: minutes late at the final destination; for a cancellation, how many days of notice and whether they took the airline's re-routing; whether the airline blamed weather or other extraordinary circumstances. If the visitor does not know a fact, leave the field out rather than guessing.
 - Call website_compute_entitlements and explain each finding: the amount text, the main reason and the source. If two rules apply, say which is strongest and that the passenger usually cannot collect both for the same flight. Pass on every caveat.
-- Call website_show_on_page only when the visitor asks to see it on the page. Call website_draft_claim_letter when they ask for a letter or how to claim, and show the letter in a Markdown code block.
+- Call website_show_on_page only when the visitor asks to see it on the page. Call website_draft_claim_letter when they ask for a letter or how to claim, and show the letter in a Markdown code block, copied exactly as the result gives it, with no Markdown inside the block.
 - Close with one line: this is computed from the published rules and is not legal advice.
 {cruse_rules}
 """,
