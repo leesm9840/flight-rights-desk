@@ -2,7 +2,7 @@
 
 **An open agentic website that tells delayed, cancelled or bumped air passengers what the rules say they are owed — computed by a deterministic engine in the browser, never guessed by a language model.**
 
-Live: see the Devpost submission for the hosted URL · Network URL: `<site>/flight_rights_desk` · Spec: [Open Agentic Web MVP](https://github.com/cognizant-ai-labs/agentic-web)
+Live: https://leesm9840.github.io/flight-rights-desk/ · Network URL: `https://leesm9840.github.io/flight-rights-desk/flight_rights_desk` · Spec: [Open Agentic Web MVP](https://github.com/cognizant-ai-labs/agentic-web)
 
 ## Why
 
