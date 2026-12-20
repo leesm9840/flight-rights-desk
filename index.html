@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Flight Rights Desk — what your airline owes you, computed from the rules</title>
+  <meta name="description" content="Delayed, cancelled or bumped? An open agentic website that computes EU261, UK261, US DOT and Canada APPR entitlements with a deterministic engine in your browser, with the article behind every number.">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="assistant.css">
+  <script type="module" src="script.js"></script>
+  <script type="module" src="site.js"></script>
+</head>
+<body>
+  <header class="top">
+    <div class="wrap">
+      <p class="brand"><span class="logo" aria-hidden="true">✈</span> Flight Rights Desk</p>
+      <nav aria-label="Sections"><a href="#check">Check a flight</a><a href="#assistant">Ask the assistant</a><a href="#coverage">Coverage</a><a href="#agents">For other agents</a></nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero wrap">
+      <h1>Your flight went wrong.<br>Here is what the rules say you are owed.</h1>
+      <p class="lead">Language models guess passenger-rights amounts, and they guess wrong: in our 200-case test, a model on its own named the right entitlement 43.5% of the time. Here the model only collects the facts. A deterministic engine in your browser computes the answer from EU261, UK261, the US DOT refund rule and Canada's APPR, and shows the article behind every number.</p>
+      <ul class="stats" aria-label="Accuracy">
+        <li><strong>43.5%</strong><span>model alone</span></li>
+        <li><strong>97.0%</strong><span>model + this engine</span></li>
+        <li><strong>5,000 / 5,000</strong><span>browser engine = reference engine</span></li>
+      </ul>
+      <p class="fine">Benchmark: 200 seeded passenger cases, Hold the Line evaluation, 19 Dec 2026. Parity: tests/parity.test.mjs.</p>
+    </section>
+
+    <section id="check" class="wrap card" aria-labelledby="check-heading">
+      <h2 id="check-heading">Check a flight</h2>
+      <form id="trip-form" novalidate>
+        <div class="grid">
+          <label>From (airport code)<input name="origin" required maxlength="3" placeholder="FRA" autocomplete="off"></label>
+          <label>To (final destination)<input name="destination" required maxlength="3" placeholder="JFK" autocomplete="off"></label>
+          <label>Operating airline (code)<input name="carrier" required maxlength="2" placeholder="LH" autocomplete="off"></label>
+          <label>What happened
+            <select name="event">
+              <option value="delay">Delay</option>
+              <option value="cancellation">Cancellation</option>
+              <option value="denied_boarding">Denied boarding (bumped)</option>
+              <option value="schedule_change">Schedule change</option>
+            </select>
+          </label>
+          <label>Arrival delay at final destination (minutes)<input name="arrival_delay_min" type="number" min="0" step="1" value="0"></label>
+          <label>Scheduled date<input name="flight_date" type="date"></label>
+          <label>Days of notice before departure<input name="notice_days" type="number" min="0" step="1" placeholder="unknown"></label>
+          <label>New departure moved earlier by (minutes)<input name="departure_shift_min" type="number" min="0" step="1" value="0"></label>
+          <label>Ticket price paid<input name="fare_paid" type="number" min="0" step="0.01" placeholder="optional"></label>
+          <label>Currency of the ticket<input name="currency" maxlength="3" placeholder="EUR"></label>
+          <label>Airline cites extraordinary circumstances
+            <select name="extraordinary"><option value="">Not said</option><option value="true">Yes</option><option value="false">No</option></select>
+          </label>
+          <label>Canada only: within the airline's control
+            <select name="within_control"><option value="">Not said</option><option value="true">Yes</option><option value="false">No</option></select>
+          </label>
+        </div>
+        <fieldset class="checks">
+          <legend>Also</legend>
+          <label><input type="checkbox" name="rerouted"> I took the re-routing the airline offered</label>
+          <label>Re-route left earlier than planned by <input name="reroute_depart_early_min" type="number" min="0" step="1" value="0" class="short"> min</label>
+          <label><input type="checkbox" name="accepted_alternative"> I accepted a voucher or rebooking instead of a refund</label>
+          <label><input type="checkbox" name="voluntary"> I gave up my seat voluntarily</label>
+        </fieldset>
+        <p id="form-error" class="error" role="alert"></p>
+        <button type="submit">Compute my entitlements</button>
+      </form>
+      <div id="result" tabindex="-1" aria-live="polite"></div>
+    </section>
+
+    <section id="assistant" class="assistant wrap card" aria-labelledby="assistant-heading">
+      <h2 id="assistant-heading">Ask the Flight Rights assistant</h2>
+      <p>Tell it what happened in your own words. It asks for any missing fact, runs the engine, explains the result with its sources and can draft a claim letter for you to send yourself.</p>
+      <p class="assistant-note">Your messages and this page's data go to the LLM provider you choose in the settings below. The assistant cannot send anything or contact an airline.</p>
+      <p id="assistant-status" role="status">Connecting the assistant… If this message stays, the assistant could not load. You can still use the page directly.</p>
+      <div id="agent-app">
+        <div data-ns-slot="header"></div>
+        <div class="assistant-panels">
+          <div data-ns-slot="chat"></div>
+          <div data-ns-slot="agents"></div>
+        </div>
+        <div data-ns-slot="settings"></div>
+      </div>
+    </section>
+
+    <section id="coverage" class="wrap card" aria-labelledby="coverage-heading">
+      <h2 id="coverage-heading">What the desk covers</h2>
+      <div class="cols">
+        <div>
+          <h3>Rules computed</h3>
+          <ul>
+            <li>EU Regulation 261/2004 — scope (Art. 3), notice (Art. 5), amounts and halving (Art. 7), refund (Art. 8), 3-hour delay rule (CJEU Sturgeon)</li>
+            <li>UK retained Regulation 261/2004 — the same tests with GBP amounts</li>
+            <li>US DOT automatic refund — 14 CFR 260.2 thresholds of 3 h domestic and 6 h international</li>
+            <li>Canada Air Passenger Protection Regulations (SOR/2019-150)</li>
+          </ul>
+        </div>
+        <div>
+          <h3>Not covered</h3>
+          <ul id="not-covered"></ul>
+          <p class="fine" id="coverage-note"></p>
+        </div>
+      </div>
+    </section>
+
+    <section id="agents" class="wrap card" aria-labelledby="agents-heading">
+      <h2 id="agents-heading">For other agent websites</h2>
+      <p>This is an <a href="https://github.com/cognizant-ai-labs/agentic-web">open agentic website</a>. A travel, booking or airline site's agent can call this desk's network at <code>flight_rights_desk</code> next to <a href="agent-manifest.json">agent-manifest.json</a>, after its visitor agrees. The desk shares one read, <code>compute_entitlements</code>, with every site: it returns the same findings this page shows and never sees who is asking.</p>
+    </section>
+  </main>
+
+  <footer class="wrap fine">
+    <p>Flight Rights Desk · engine port of <a href="https://github.com/leesm9840/hold-the-line">Hold the Line</a> · not legal advice · Apache-2.0 · made by Seungmin Lee</p>
+  </footer>
+  <script type="module">
+    import { COVERAGE } from "./script.js";
+    const ul = document.querySelector("#not-covered");
+    for (const x of COVERAGE.not_covered) { const li = document.createElement("li"); li.textContent = x; ul.append(li); }
+    document.querySelector("#coverage-note").textContent = COVERAGE.note;
+  </script>
+</body>
+</html>

@@ -1,0 +1,83 @@
+{
+  "brand": "Flight Rights Desk Assistant",
+  "networks": [
+    {
+      "name": "flight_rights_desk",
+      "front_man": "flight_rights_assistant",
+      "hocon": "./flight_rights_desk.network.json",
+      "description": "Tell me what went wrong with your flight. I collect the facts, run the rules engine and explain what EU261, UK261, US DOT or Canada APPR say you are owed, with sources.",
+      "tags": [
+        "agentified-website",
+        "passenger-rights",
+        "legal-calculation"
+      ],
+      "sample_queries": [
+        "My Lufthansa flight from Frankfurt to New York landed 5 hours late. What am I owed?",
+        "Air France cancelled my Paris to Madrid flight 3 days before departure and rebooked me; I arrived 90 minutes late.",
+        "United bumped me from Chicago to Toronto against my will and I got in 7 hours late.",
+        "Draft a claim letter for my 4-hour delay on BA from London to Barcelona.",
+        "Which airport code is Incheon?",
+        "Can you file the claim with the airline for me?"
+      ]
+    }
+  ],
+  "llm_router": {
+    "base_url": "https://api.otari.ai/api/v1",
+    "mock": false,
+    "byok_router": "https://api.otari.ai/api/v1"
+  },
+  "allowed_peers": [],
+  "peer_policy": {
+    "mode": "closed",
+    "deny_origins": [],
+    "note": "Local agents and page-local actions only. Other agent sites may call this network; it shares one read, compute_entitlements."
+  },
+  "agent_mcp": {
+    "protocol": "nsdeploy-agent-mcp/v1",
+    "network": "flight_rights_desk",
+    "front_man": "flight_rights_assistant",
+    "available": false,
+    "reason": "This is a static bundle; a public MCP facade requires an application host."
+  },
+  "theme": {
+    "primary": "#0b5d8c"
+  },
+  "linking": {
+    "protocol": "nsdeploy-link/v1",
+    "exports": [
+      {
+        "network": "flight_rights_desk",
+        "front_man": "flight_rights_assistant",
+        "aliases": [
+          "flight_rights_desk",
+          "flight_rights_assistant"
+        ],
+        "url": "flight_rights_desk"
+      }
+    ],
+    "imports": [],
+    "link_updates": {
+      "mode": "browser-local"
+    }
+  },
+  "deployment": {
+    "mode": "static",
+    "self_contained_runtime": true,
+    "browser_mock": false,
+    "direct_byok": true,
+    "direct_mcp_requires_cors": true,
+    "public_mcp_facade": false
+  },
+  "actions": {
+    "version": 1,
+    "module": "./site-actions.js",
+    "bridge": "./bridge/action-bridge.html",
+    "agentTools": [
+      "get_desk_info",
+      "find_airports",
+      "compute_entitlements",
+      "show_on_page",
+      "draft_claim_letter"
+    ]
+  }
+}

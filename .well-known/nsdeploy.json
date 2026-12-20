@@ -1,0 +1,18 @@
+{
+  "protocol": "nsdeploy-link/v1",
+  "exports": [
+    {
+      "network": "flight_rights_desk",
+      "front_man": "flight_rights_assistant",
+      "aliases": [
+        "flight_rights_desk",
+        "flight_rights_assistant"
+      ],
+      "url": "flight_rights_desk"
+    }
+  ],
+  "imports": [],
+  "link_updates": {
+    "mode": "browser-local"
+  }
+}
