@@ -29,6 +29,16 @@ export const TRIP_SCHEMA = {
   },
 };
 
+/** The same fields without descriptions, for actions whose description points to compute_entitlements.
+ * Each model call sends every tool's schema, so this keeps the call small enough for free-tier limits. */
+const TRIP_SCHEMA_BRIEF = {
+  ...TRIP_SCHEMA,
+  properties: Object.fromEntries(Object.entries(TRIP_SCHEMA.properties).map(([k, v]) => {
+    const { description, ...rest } = v;
+    return [k, rest];
+  })),
+};
+
 class SiteActions {
   static registerActions(actions) {
     actions.register(SiteActions.infoAction());
@@ -41,7 +51,7 @@ class SiteActions {
   static infoAction() {
     return {
       name: "get_desk_info",
-      description: "Read what this desk covers and does not cover, today's date, the engine version, and the trip and result currently shown on the page. Call it before answering what the desk can do, and when the visitor refers to the form on the page.",
+      description: "Read what this desk covers and does not cover, today's date, and the trip and result shown on the page. Call it before answering what the desk can do.",
       effect: "read",
       inputSchema: { type: "object", properties: {}, additionalProperties: false },
       execute: () => App.page.getState(),
@@ -74,9 +84,9 @@ class SiteActions {
   static showAction() {
     return {
       name: "show_on_page",
-      description: "Fill the page's 'Check a flight' form with the trip and show the computed result cards there, replacing what the form showed. Call it only when the visitor asks to see the result on the page. Returns the same result as website_compute_entitlements and the new page version. The visitor can edit the form afterwards.",
+      description: "Fill the page's form with the trip and show the result cards there. Call it only when the visitor asks to see the result on the page. Same trip fields as website_compute_entitlements; returns its result and the new page version.",
       effect: "write",
-      inputSchema: TRIP_SCHEMA,
+      inputSchema: TRIP_SCHEMA_BRIEF,
       execute: (args) => App.page.showOnPage(args),
     };
   }
@@ -84,9 +94,9 @@ class SiteActions {
   static letterAction() {
     return {
       name: "draft_claim_letter",
-      description: "Draft a claim letter text for the strongest entitlement the engine finds for the trip, with placeholders for the flight number, booking reference and name. It only returns text: it sends nothing and contacts no airline. Call it when the visitor asks for a letter or how to claim. Do not ask for the visitor's name or booking reference: they fill the placeholders themselves. Returns ok false when nothing is owed.",
+      description: "Draft claim letter text for the strongest entitlement, with placeholders for flight number, booking reference and name (do not ask for them). Sends nothing. Call it when the visitor asks for a letter or how to claim. Same trip fields as website_compute_entitlements. Returns ok false when nothing is owed.",
       effect: "read",
-      inputSchema: TRIP_SCHEMA,
+      inputSchema: TRIP_SCHEMA_BRIEF,
       execute: (args) => App.page.draftClaimLetter(args),
     };
   }
