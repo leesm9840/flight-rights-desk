@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Second Opinion Lab — do independent agent sites give the same answer?</title>
+  <meta name="description" content="Known-answer questions for independently built agent websites: ask several desks the same question through their public action bridges, with consent and no AI key, and see which answers match the rule text.">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css">
+  <script type="module" src="lab.js"></script>
+</head>
+<body>
+  <header class="top">
+    <div class="wrap">
+      <p class="brand"><span class="logo" aria-hidden="true">✈</span> Flight Rights Desk</p>
+      <nav aria-label="Sections"><a href="./">Check a flight</a><a href="#flights">Flight desks</a><a href="#food">Allergen desks</a><a href="#use">Use it on your site</a><a href="#limits">Limits</a></nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero wrap">
+      <h1>Second Opinion Lab</h1>
+      <p class="lead">On the open agentic web, many people build a desk for the same job. That makes a second opinion cheap: any page can ask several independent desks the same question. But an opinion is only worth what its source is worth. This page asks each desk questions whose answer is written in the law, and shows which ones it gets.</p>
+      <ul class="stats" aria-label="What we measured">
+        <li><strong>182</strong><span>flight cases sent to 2 other desks</span></li>
+        <li><strong>136 of 168</strong><span>cases where all three engines agreed</span></li>
+        <li><strong>1 rule</strong><span>behind every difference: re-routing after a cancellation</span></li>
+      </ul>
+      <p class="fine">Measured from this site on 22 Dec 2026: 13 routes × 14 situations, in EU261 or UK261 scope. One desk declined 14 cases. Desks change; run the cases below to see today's answers.</p>
+    </section>
+
+    <section id="flights" class="wrap card" aria-labelledby="flights-heading">
+      <h2 id="flights-heading">Passenger-rights desks: <span id="flight-count">13</span> known-answer cases</h2>
+      <p>Each case has one answer under Regulation (EC) No 261/2004 or its UK version, with the article next to it. The cases are sent to other people's flight-rights desks through the read-only action each one shares with every site. This page's own engine sits the same test, and its one known miss is on the list.</p>
+      <button type="button" id="run-flights">Run the cases</button>
+      <div id="flights-out" aria-live="polite"></div>
+    </section>
+
+    <section id="food" class="wrap card" aria-labelledby="food-heading">
+      <h2 id="food-heading">Food-allergen desks: <span id="food-count">14</span> known-answer ingredients</h2>
+      <p>The same method in a second field, with no code from this site on the other side. Each test is one ingredient that is, or is made from, an allergen listed in Annex II of Regulation (EU) No 1169/2011, such as casein (milk) or surimi (fish). A desk passes when it flags that allergen from the ingredient text alone.</p>
+      <button type="button" id="run-food">Run the ingredients</button>
+      <div id="food-out" aria-live="polite"></div>
+    </section>
+
+    <section id="use" class="wrap card" aria-labelledby="use-heading">
+      <h2 id="use-heading">Use it on your site</h2>
+      <p><a href="second-opinion.js"><code>second-opinion.js</code></a> is one file with no dependency other than the reference runtime's <code>action-transport.js</code>. It shows the consent card, calls each site's shared read through its action bridge, and keeps a log the visitor can download. Apache-2.0.</p>
+<pre><code>import { secondOpinion } from "./second-opinion.js";
+
+const answers = await secondOpinion({
+  title: "Ask other sites?",
+  why: "This page will send the facts below and show the answers next to its own.",
+  desks: [
+    { label: "Some Desk", base: "https://some-desk.example/",
+      action: "their_read", args: { /* only what the card shows */ } },
+  ],
+});
+// null if the visitor declined, else [{ desk, reply, error, ms }]</code></pre>
+      <p>To be asked by others, share one read-only calculation in your <code>bridge/bridge-actions.js</code> with <code>callerOrigins: ["*"]</code>. To add your desk to this lab, open an issue on <a href="https://github.com/leesm9840/flight-rights-desk">the repository</a>.</p>
+    </section>
+
+    <section id="limits" class="wrap card" aria-labelledby="limits-heading">
+      <h2 id="limits-heading">Method and limits</h2>
+      <ul>
+        <li><strong>Agreement is not proof.</strong> Two desks can share the same mistake, especially when they were built from the same starting point. That is why the lab uses known answers and not a vote.</li>
+        <li><strong>The cases are ours.</strong> We picked cases the rule text settles. If you think a case or its expected answer is wrong, tell us and we will fix or remove it. Our own engine failed one of them until we wrote it down.</li>
+        <li><strong>A desk answers the question it is asked.</strong> Some desks are told which regulation to apply and do not decide whether it applies. A different answer can come from a different question.</li>
+        <li><strong>No answer is not a wrong answer.</strong> A desk that does not know an airport, or cannot be reached, is shown as “no answer”.</li>
+        <li><strong>Nothing personal leaves the page.</strong> Test cases are made up. The consent card shows what is sent and to which host before anything is sent, and the log can be downloaded.</li>
+      </ul>
+    </section>
+  </main>
+
+  <footer class="wrap fine">
+    <p>Second Opinion Lab · part of <a href="./">Flight Rights Desk</a> · not legal or medical advice · Apache-2.0 · made by Seungmin Lee</p>
+  </footer>
+</body>
+</html>

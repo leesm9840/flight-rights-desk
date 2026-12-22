@@ -59,3 +59,14 @@ table.opinions{width:100%;border-collapse:collapse;margin:12px 0;font-size:15px}
 table.opinions th,table.opinions td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
 table.opinions tr.other td:nth-child(2){color:#b42318;font-weight:700}table.opinions tr.same td:nth-child(2){color:var(--ok);font-weight:700}
 .verdict{font-weight:700;margin:14px 0 4px}.verdict.differ{color:#b42318}.verdict.agree{color:var(--ok)}
+
+table.lab{width:100%;border-collapse:collapse;margin:14px 0;font-size:14px}
+table.lab th,table.lab td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+table.lab tr.cite td{font-size:12px;color:var(--ink2);padding-top:0;border-bottom:1px solid var(--line)}
+table.lab tr:has(+ tr.cite) td{border-bottom:0}
+td.mark.ok{color:var(--ok);font-weight:700}td.mark.no{color:#b42318;font-weight:700}td.mark.none{color:var(--ink2)}
+table.lab tr.score th,table.lab tr.score td{border-top:2px solid var(--ink);font-weight:700}
+.log-link{font-size:13px}
+pre{background:#0f1b26;color:#e6edf3;border-radius:12px;padding:14px 16px;overflow:auto;font-size:13px;line-height:1.5}pre code{background:none;color:inherit;padding:0}
+dialog.consent pre{color:var(--ink)}
+@media (max-width:640px){table.lab,table.opinions{font-size:13px}table.lab th,table.lab td{padding:6px 4px}}

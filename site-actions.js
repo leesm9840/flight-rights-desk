@@ -46,6 +46,7 @@ class SiteActions {
     actions.register(SiteActions.computeAction());
     actions.register(SiteActions.showAction());
     actions.register(SiteActions.letterAction());
+    actions.register(SiteActions.askOthersAction());
   }
 
   static infoAction() {
@@ -101,5 +102,22 @@ class SiteActions {
     };
   }
 }
+
+SiteActions.askOthersAction = () => ({
+  name: "second_opinion",
+  description: "Second opinion: ask other people's passenger-rights websites the same trip and return each one's EU261 or UK261 amount next to this page's. The visitor sees a card with the exact fields first and may decline. Call it only when the visitor asks whether other sites agree or wants a second opinion. Same trip fields as website_compute_entitlements.",
+  // "write": it fills the page's form with the trip and, once the visitor agrees, contacts other sites.
+  effect: "write",
+  inputSchema: TRIP_SCHEMA_BRIEF,
+  execute: async (args) => {
+    const shown = App.page.showOnPage(args);
+    if (!shown.ok) return shown;
+    const { runSecondOpinion } = await import("./crosscheck.js");
+    return runSecondOpinion(App.page.lastResult, typeof document === "undefined" ? null : document.querySelector("#opinions"), SiteActions.secondOpinionDeps);
+  },
+});
+/** Test seam: {consent, ask} replacements for the consent card and the bridge call. */
+SiteActions.secondOpinionDeps = {};
+export { SiteActions };
 
 export const registerActions = SiteActions.registerActions;

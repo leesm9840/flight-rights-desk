@@ -8,6 +8,8 @@
 //
 // The pure parts (buildRequests, readAnswer, compare) run in Node for the tests.
 
+import { secondOpinion, el, logLink } from "./second-opinion.js";
+
 /** The desks this page can ask. `base` is the folder that holds the desk's agent-manifest.json. */
 export const PEERS = [
   {
@@ -121,102 +123,79 @@ export function compare(result, answers) {
 }
 
 // ---------------------------------------------------------------------------------------
-// Browser part: consent card, bridge calls and the table.
-
-function el(tag, text, cls) {
-  const e = document.createElement(tag);
-  if (text !== undefined) e.textContent = text;
-  if (cls) e.className = cls;
-  return e;
-}
-
-/** Ask the visitor before anything is sent. Resolves true on Allow. */
-function consent(requests) {
-  return new Promise((resolve) => {
-    const d = el("dialog", undefined, "consent");
-    d.setAttribute("aria-labelledby", "consent-title");
-    const h = el("h3", "Ask other sites?");
-    h.id = "consent-title";
-    d.append(h, el("p", "This page will send the trip facts below to these sites and show their answers next to its own. No name, booking reference or other personal detail is sent. No AI model is used."));
-    for (const r of requests) {
-      const box = el("div", undefined, "consent-peer");
-      box.append(el("strong", `${r.peer.label} · ${new URL(r.peer.base).host}`));
-      box.append(r.skip ? el("p", `Not asked: ${r.skip}`, "note") : el("pre", JSON.stringify(r.args, null, 1)));
-      d.append(box);
-    }
-    const row = el("p", undefined, "consent-buttons");
-    const allow = el("button", "Allow and ask");
-    const cancel = el("button", "Cancel", "secondary");
-    allow.type = cancel.type = "button";
-    row.append(allow, cancel);
-    d.append(row);
-    const done = (v) => { d.close(); d.remove(); resolve(v); };
-    allow.onclick = () => done(true);
-    cancel.onclick = () => done(false);
-    d.addEventListener("cancel", (e) => { e.preventDefault(); done(false); });
-    document.body.append(d);
-    d.showModal();
-    allow.focus();
-  });
-}
-
-/** Call one desk's shared read through its action bridge. */
-async function askPeer(peer, args) {
-  const { ActionBridgeClient } = await import("./runtime/action-transport.js");
-  const manifest = await (await fetch(new URL("agent-manifest.json", peer.base))).json();
-  const bridge = new URL(manifest.actions.bridge, peer.base);
-  if (bridge.origin !== new URL(peer.base).origin) throw new Error("The desk's bridge is on another origin.");
-  const client = new ActionBridgeClient(bridge.href, peer.label);
-  try {
-    await client.connect();
-    return await client.request("execute", { name: peer.action, args, requestId: `fr-${Date.now()}-${Math.random().toString(36).slice(2)}`, slyData: {} });
-  } finally {
-    client.dispose();
-  }
-}
+// Running it: one consent card, the bridge calls, and the table.
 
 function money(amount, currency) {
   return amount === null ? "no answer" : amount === 0 ? "nothing owed" : `${amount} ${currency}`.trim();
 }
 
-/** Run the whole second opinion for a result and draw it into `box`. */
-export async function runSecondOpinion(result, box) {
-  const requests = buildRequests(result);
-  box.replaceChildren();
-  if (!(await consent(requests))) { box.append(el("p", "Nothing was sent.", "note")); return null; }
-  box.append(el("p", "Asking…", "note"));
+/**
+ * Ask the other desks about a result this page computed.
+ *
+ * :param result: A successful App.page.checkEntitlements() result.
+ * :param deps: Test seams passed on to secondOpinion: {consent, ask}.
+ * :return: {ok:false, reason} when the visitor declined, else {ok:true, regime, this_page, verdict, desks, where_the_rules_turn}.
+ */
+export async function askOtherDesks(result, deps = {}) {
   const finding = governingFinding(result);
-  const answers = await Promise.all(requests.map(async (r) => {
-    if (r.skip) return { peer: r.peer, amount: null, currency: "", note: r.skip };
-    try {
-      return { peer: r.peer, ...readAnswer(r.peer, await askPeer(r.peer, r.args), finding ? finding.regime : null) };
-    } catch (error) {
-      return { peer: r.peer, amount: null, currency: "", note: `Could not be reached (${String(error.message || error).slice(0, 80)})` };
-    }
-  }));
+  const desks = buildRequests(result).map((r) => ({ label: r.peer.label, base: r.peer.base, action: r.peer.action, args: r.args, skip: r.skip, peer: r.peer }));
+  const replies = await secondOpinion({
+    title: "Ask other sites?",
+    why: "This page will send the trip facts below to these sites and show their answers next to its own. No name, booking reference or other personal detail is sent. No AI model is used.",
+    desks,
+  }, deps);
+  if (!replies) return { ok: false, reason: "The visitor declined. Nothing was sent to any other site." };
+  const answers = replies.map((r) => {
+    if (r.skipped) return { peer: r.desk.peer, amount: null, currency: "", note: r.error };
+    if (r.error) return { peer: r.desk.peer, amount: null, currency: "", note: `Could not be reached (${r.error.slice(0, 80)})` };
+    return { peer: r.desk.peer, ...readAnswer(r.desk.peer, r.reply, finding ? finding.regime : null) };
+  });
   const c = compare(result, answers);
-  const table = el("table", undefined, "opinions");
-  const head = el("tr");
-  for (const hd of ["Desk", c.regime ? `${c.regime} compensation` : "EU261 / UK261 compensation", "Note"]) head.append(el("th", hd));
-  table.append(head);
-  const mine = el("tr");
-  mine.append(el("td", "This page"), el("td", money(c.ours, finding ? finding.currency : "")), el("td", finding ? "" : "Neither regulation covers this flight."));
-  table.append(mine);
-  for (const a of answers) {
-    const tr = el("tr", undefined, a.amount === null ? "" : a.amount === c.ours ? "same" : "other");
-    const link = el("a", a.peer.label);
-    link.href = a.peer.base; link.rel = "noopener"; link.target = "_blank";
-    const first = el("td"); first.append(link);
-    tr.append(first, el("td", money(a.amount, a.currency)), el("td", a.note));
-    table.append(tr);
-  }
+  return {
+    ok: true,
+    regime: c.regime,
+    this_page: { amount: c.ours, currency: finding ? finding.currency : "", text: money(c.ours, finding ? finding.currency : "") },
+    verdict: c.verdict,
+    desks: answers.map((a) => ({ desk: a.peer.label, site: a.peer.base, amount: a.amount, currency: a.currency, text: money(a.amount, a.currency), note: a.note, same_as_this_page: a.amount === null ? null : a.amount === c.ours })),
+    where_the_rules_turn: c.hints,
+    note: "Each desk is built and run by someone else. Agreement is not proof and none of this is legal advice.",
+  };
+}
+
+/** Draw an askOtherDesks() outcome into `box`. */
+export function drawOpinions(outcome, box) {
+  if (!outcome.ok) { box.replaceChildren(el("p", "Nothing was sent.", "note")); return; }
+  const answered = outcome.desks.filter((d) => d.amount !== null).length;
   const verdict = {
-    agree: `All ${c.answered} ${c.answered === 1 ? "desk that answered agrees" : "desks that answered agree"} with this page.`,
+    agree: `${answered === 1 ? "The desk that answered agrees" : `All ${answered} desks that answered agree`} with this page.`,
     differ: "The desks do not all give the same amount. Here is where the rules turn:",
     no_answer: "No other desk answered, so there is nothing to compare. This page's own result stands on its sources above.",
-  }[c.verdict];
-  box.replaceChildren(el("p", verdict, `verdict ${c.verdict}`));
-  if (c.hints.length) { const ul = el("ul"); for (const hint of c.hints) ul.append(el("li", hint)); box.append(ul); }
-  box.append(table, el("p", "Each desk is built and run by someone else. Agreement is not proof and none of this is legal advice; a difference tells you which rule to read before you claim.", "note"));
-  return { answers, comparison: c };
+  }[outcome.verdict];
+  box.replaceChildren(el("p", verdict, `verdict ${outcome.verdict}`));
+  if (outcome.where_the_rules_turn.length) { const ul = el("ul"); for (const hint of outcome.where_the_rules_turn) ul.append(el("li", hint)); box.append(ul); }
+  const table = el("table", undefined, "opinions");
+  const head = el("tr");
+  for (const hd of ["Desk", outcome.regime ? `${outcome.regime} compensation` : "EU261 / UK261 compensation", "Note"]) head.append(el("th", hd));
+  const mine = el("tr");
+  mine.append(el("td", "This page"), el("td", outcome.this_page.text), el("td", outcome.regime ? "Computed by the rules engine; sources above." : "Neither regulation covers this flight."));
+  table.append(head, mine);
+  for (const d of outcome.desks) {
+    const tr = el("tr", undefined, d.same_as_this_page === null ? "" : d.same_as_this_page ? "same" : "other");
+    const link = el("a", d.desk);
+    link.href = d.site; link.rel = "noopener"; link.target = "_blank";
+    const first = el("td"); first.append(link);
+    tr.append(first, el("td", d.text), el("td", d.note));
+    table.append(tr);
+  }
+  const foot = el("p", `${outcome.note} A difference tells you which rule to read before you claim. `, "note");
+  foot.append(logLink());
+  box.append(table, foot);
+}
+
+/** Ask and draw. Used by the page's button and by the assistant's action. */
+export async function runSecondOpinion(result, box, deps = {}) {
+  if (box) box.replaceChildren(el("p", "Waiting for your answer on the card…", "note"));
+  const outcome = await askOtherDesks(result, deps);
+  if (box) drawOpinions(outcome, box);
+  return outcome;
 }

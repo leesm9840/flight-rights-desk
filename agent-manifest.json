@@ -17,6 +17,7 @@
         "United bumped me from Chicago to Toronto against my will and I got in 7 hours late.",
         "Draft a claim letter for my 4-hour delay on BA from London to Barcelona.",
         "Which airport code is Incheon?",
+        "Do other passenger-rights sites agree about my cancelled Paris to Madrid flight?",
         "Can you file the claim with the airline for me?"
       ]
     }
@@ -77,7 +78,8 @@
       "find_airports",
       "compute_entitlements",
       "show_on_page",
-      "draft_claim_letter"
+      "draft_claim_letter",
+      "second_opinion"
     ]
   }
 }

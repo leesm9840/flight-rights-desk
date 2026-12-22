@@ -16,6 +16,8 @@ So on this site the model only does what it is good at — turning "my Lufthansa
 - **For visitors:** a plain form, and an assistant (bring your own LLM key) that asks for the missing facts, runs the engine, explains each finding with its source and drafts a claim letter with placeholders. It sends nothing and contacts no airline.
 - **Two agents:** `flight_rights_assistant` talks to the visitor and runs the engine; `claim_letter_writer` is an internal agent that only drafts the letter. It is the only agent offered `draft_claim_letter`, and it cannot see the chat: it gets the trip facts and nothing else.
 - **Second opinion:** after a result, one button asks other people's passenger-rights desks on the open agentic web the same question and puts the answers side by side. It calls each desk's read-only action bridge directly, with no AI model and no key, after a consent card that shows the exact fields sent (route, airline, what happened, delay, notice; never a name or booking). When the amounts differ, the page says which article the difference turns on. A desk that cannot be reached is shown as "no answer". The desks are listed in `crosscheck.js`.
+- **Second Opinion Lab** (`lab.html`): known-answer questions for other people's desks. 13 flight cases, each with the article that settles it, and 14 allergen ingredients from Annex II of Regulation (EU) No 1169/2011, sent through each desk's shared read after one consent card. This page's engine sits the same flight test. `second-opinion.js` is the reusable part: one file any site on the reference runtime can import to ask other sites the same question with consent, no model and no key, and a downloadable log of what was sent and received.
+- **The assistant can ask too:** `second_opinion` is a sixth website action. The model never sees more than the amounts and notes that come back, and is told to report them as returned.
 - **For other agent websites:** the network `flight_rights_desk` can be called by any agentic travel, booking or airline site after its visitor agrees. The action bridge shares one read with every origin, `compute_entitlements` (plus `get_desk_info`): the same calculation the page does, with no personal data and no state.
 
 | Action | Effect | Wraps |
@@ -24,6 +26,7 @@ So on this site the model only does what it is good at — turning "my Lufthansa
 | `find_airports` | read | `App.page.findAirports()` — 4,009 IATA airports (OurAirports, public domain) |
 | `compute_entitlements` | read | `App.page.checkEntitlements()` → `engine.js assess()` |
 | `show_on_page` | write | `App.page.showOnPage()` — fills the form and result cards |
+| `second_opinion` | write (asks first) | `crosscheck.js runSecondOpinion()` — other desks' answers next to this page's |
 | `draft_claim_letter` | read | `App.page.draftClaimLetter()` — text only, placeholders for name and booking |
 
 ## Correctness
@@ -33,7 +36,7 @@ So on this site the model only does what it is good at — turning "my Lufthansa
 - `tests/agentified.test.mjs` (from the agentify-website skill) checks the network, manifest, actions, bridge and grounding rules with the real runtime and a scripted model; `tests/page.test.mjs` checks the page object.
 
 ```shell
-node --test "tests/*.test.mjs"     # 24 tests
+node --test "tests/*.test.mjs"     # 27 tests
 node <agentic-web>/skills/agentify-website/scripts/build_network.mjs flight_rights_desk.hocon --manifest agent-manifest.json --check
 node <agentic-web>/skills/agentify-website/scripts/serve_site.mjs . --port 8080
 ```

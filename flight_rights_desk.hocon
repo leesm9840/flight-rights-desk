@@ -11,6 +11,7 @@
             "United bumped me from Chicago to Toronto against my will and I got in 7 hours late.",
             "Draft a claim letter for my 4-hour delay on BA from London to Barcelona.",
             "Which airport code is Incheon?",
+            "Do other passenger-rights sites agree about my cancelled Paris to Madrid flight?",
             "Can you file the claim with the airline for me?"
         ]
     },
@@ -75,6 +76,7 @@ How to work:
 - Call website_show_on_page only when the visitor asks to see it on the page.
 - When they ask for a letter or how to claim, ask claim_letter_writer. It cannot see this chat: put every trip field you used for website_compute_entitlements in one request (origin, destination, airline, what happened, minutes late, notice days, re-routing, extraordinary circumstances, flight date if given). Show the letter it returns in a Markdown code block, copied exactly, with no Markdown inside the block.
 - For what the desk covers and does not cover, read website_get_desk_info.
+- When the visitor asks whether other sites agree, or for a second opinion, call website_second_opinion with the same trip fields. The visitor approves it on a card first. Give this page's amount, then each desk's name and its text exactly as returned, then every line of where_the_rules_turn. Say these are independent sites and that agreement is not proof. Never say which desk is right beyond what where_the_rules_turn says. If ok is false, say nothing was sent.
 - Close with one line: this is computed from the published rules and is not legal advice.
 {cruse_rules}
 """,
@@ -83,6 +85,7 @@ How to work:
                 "website_find_airports",
                 "website_compute_entitlements",
                 "website_show_on_page",
+                "website_second_opinion",
                 "claim_letter_writer"
             ]
         },
