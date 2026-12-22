@@ -14,6 +14,7 @@ So on this site the model only does what it is good at — turning "my Lufthansa
 
 - **Rules computed:** EU Regulation 261/2004 (Art. 3 scope, Art. 5 notice, Art. 7 amounts and halving, Art. 8 refund, CJEU Sturgeon 3-hour rule), the UK retained version with GBP amounts, the US DOT automatic refund rule (14 CFR 260.2), and Canada's Air Passenger Protection Regulations (SOR/2019-150). Regulation (EU) 2026/2202 (in force 22 Oct 2026, applying 12 months later) adds a caveat for flights from 22 Oct 2027.
 - **For visitors:** a plain form, and an assistant (bring your own LLM key) that asks for the missing facts, runs the engine, explains each finding with its source and drafts a claim letter with placeholders. It sends nothing and contacts no airline.
+- **Two agents:** `flight_rights_assistant` talks to the visitor and runs the engine; `claim_letter_writer` is an internal agent that only drafts the letter. It is the only agent offered `draft_claim_letter`, and it cannot see the chat: it gets the trip facts and nothing else.
 - **For other agent websites:** the network `flight_rights_desk` can be called by any agentic travel, booking or airline site after its visitor agrees. The action bridge shares one read with every origin, `compute_entitlements` (plus `get_desk_info`): the same calculation the page does, with no personal data and no state.
 
 | Action | Effect | Wraps |
@@ -31,7 +32,7 @@ So on this site the model only does what it is good at — turning "my Lufthansa
 - `tests/agentified.test.mjs` (from the agentify-website skill) checks the network, manifest, actions, bridge and grounding rules with the real runtime and a scripted model; `tests/page.test.mjs` checks the page object.
 
 ```shell
-node --test "tests/*.test.mjs"     # 18 tests
+node --test "tests/*.test.mjs"     # 19 tests
 node <agentic-web>/skills/agentify-website/scripts/build_network.mjs flight_rights_desk.hocon --manifest agent-manifest.json --check
 node <agentic-web>/skills/agentify-website/scripts/serve_site.mjs . --port 8080
 ```

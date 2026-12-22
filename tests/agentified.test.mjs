@@ -995,3 +995,28 @@ test("the bridge shares the same calculation with every site, read-only", async 
   assert.deepEqual(await c.execute(args), App.page.checkEntitlements(args));
   assert.ok(!("result_on_page" in (await shared.get("get_desk_info").execute({}))));
 });
+
+test("the front agent hands the letter to claim_letter_writer, which drafts it with the engine", async () => {
+  const loaded = await AgentifiedSiteTest.load();
+  const registry = await AgentifiedSiteTest.registry();
+  const model = new ScriptedModel([
+    // Front agent asks the internal agent.
+    { tool: "claim_letter_writer", arguments: { request: "origin LHR, destination BCN, carrier BA, event delay, arrival_delay_min 240" } },
+    // claim_letter_writer calls the site action, then answers.
+    { tool: "website_draft_claim_letter", arguments: { origin: "LHR", destination: "BCN", carrier: "BA", event: "delay", arrival_delay_min: 240 } },
+    { text: "LETTER" },
+    { text: "Done." },
+  ]);
+  const ctx = AgentifiedSiteTest.context(loaded, registry, model, AgentifiedSiteTest.approve);
+  await runAgent(ctx, ctx.frontMan, "Draft a claim letter for my 4-hour delay on BA from London to Barcelona", null, []);
+  // Call 0: front agent, offered the internal agent but not the letter action itself.
+  const front = model.calls[0].tools.map((t) => t.function?.name || t.name);
+  assert.ok(front.includes("claim_letter_writer"));
+  assert.ok(!front.includes("website_draft_claim_letter"));
+  // Call 1: the writer, offered only the letter action.
+  const writer = model.calls[1].tools.map((t) => t.function?.name || t.name);
+  assert.deepEqual(writer, ["website_draft_claim_letter"]);
+  const receipt = model.toolResults(2)[0];
+  assert.equal(receipt.status, "succeeded");
+  assert.match(JSON.stringify(receipt.result), /UK261|UK Regulation|GBP|£/);
+});
