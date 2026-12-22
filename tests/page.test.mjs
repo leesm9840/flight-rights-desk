@@ -58,3 +58,10 @@ test("2026/2202 caveat for flights from 22 Oct 2027", () => {
   const r = page.checkEntitlements({ origin: "FRA", destination: "MAD", carrier: "LH", event: "delay", arrival_delay_min: 200, flight_date: "2027-11-01" });
   assert.ok(r.findings[0].caveats.some((c) => c.includes("2026/2202")));
 });
+
+test("Paris to Reunion is an intra-EU flight: 400 EUR, not 600 (Art. 7(1)(b))", async () => {
+  const { App } = await import("../script.js");
+  const r = App.page.checkEntitlements({ origin: "CDG", destination: "RUN", carrier: "AF", event: "delay", arrival_delay_min: 300 });
+  const eu = r.findings.find((f) => f.regime === "EU261");
+  assert.equal(eu.amount, 400);
+});

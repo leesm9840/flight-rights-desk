@@ -13,12 +13,15 @@
 // the new claim rules are not modelled.
 // Not modelled: care and assistance (meals, hotels), baggage, codeshare edge cases.
 
-export const ENGINE_VERSION = "2026-12-20";
+export const ENGINE_VERSION = "2026-12-22";
 
 export const EU261_COUNTRIES = new Set([
   "AT", "BE", "BG", "HR", "CY", "CZ", "DK", "EE", "FI", "FR", "DE", "GR", "HU", "IE", "IT", "LV",
   "LT", "LU", "MT", "NL", "PL", "PT", "RO", "SK", "SI", "ES", "SE",
   "IS", "LI", "NO", "CH",
+  // Outermost regions where the Treaty applies, listed under their own ISO codes in the
+  // airport data: Reunion, Guadeloupe, Martinique, French Guiana, Mayotte, Saint-Martin; and Aland.
+  "RE", "GP", "MQ", "GF", "YT", "MF", "AX",
 ]);
 
 export const CARRIER_REGION = {

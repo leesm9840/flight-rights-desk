@@ -32,7 +32,7 @@ So on this site the model only does what it is good at — turning "my Lufthansa
 - `tests/agentified.test.mjs` (from the agentify-website skill) checks the network, manifest, actions, bridge and grounding rules with the real runtime and a scripted model; `tests/page.test.mjs` checks the page object.
 
 ```shell
-node --test "tests/*.test.mjs"     # 19 tests
+node --test "tests/*.test.mjs"     # 20 tests
 node <agentic-web>/skills/agentify-website/scripts/build_network.mjs flight_rights_desk.hocon --manifest agent-manifest.json --check
 node <agentic-web>/skills/agentify-website/scripts/serve_site.mjs . --port 8080
 ```
