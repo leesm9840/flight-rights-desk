@@ -1,6 +1,6 @@
 // Page logic for Flight Rights Desk. One page object, App.page, serves both the page's own
 // form and the assistant's actions, so both follow the same rules (engine.js).
-import { assess, normalizeTrip, setAirports, hasAirports, airport, greatCircleKm, ENGINE_VERSION, EVENTS, EU2026_2202_APPLIES } from "./engine.js";
+import { assess, normalizeTrip, setAirports, hasAirports, airport, greatCircleKm, ENGINE_VERSION, EVENTS, EU2026_2202_APPLIES, EU261_COUNTRIES } from "./engine.js";
 
 const MONEY = (amount, currency) => {
   if (amount === null || amount === undefined) return "the full fare you paid";
@@ -118,6 +118,7 @@ export class Page {
       trip: t,
       route: `${o.city} (${t.origin}, ${o.country}) to ${d.city} (${t.destination}, ${d.country})`,
       distance_km: Math.round(greatCircleKm(t.origin, t.destination)),
+      intra_eu: EU261_COUNTRIES.has(o.country) && EU261_COUNTRIES.has(d.country),
       findings,
       summary: summarize(findings),
       not_legal_advice: COVERAGE.note,
@@ -290,6 +291,22 @@ if (typeof document !== "undefined" && typeof window !== "undefined") {
       const err = document.querySelector("#form-error");
       if (!r.ok && err) err.textContent = r.reason;
       else document.querySelector("#result")?.focus();
+    });
+  }
+  // Second opinion: offered once the page shows a result, cleared when the result changes.
+  const resultBox = document.querySelector("#result");
+  const second = document.querySelector("#second-opinion");
+  const opinions = document.querySelector("#opinions");
+  const askOthers = document.querySelector("#ask-others");
+  if (resultBox && second && opinions && askOthers) {
+    new MutationObserver(() => { second.hidden = !App.page.lastResult; opinions.replaceChildren(); }).observe(resultBox, { childList: true });
+    askOthers.addEventListener("click", async () => {
+      if (!App.page.lastResult) return;
+      askOthers.disabled = true;
+      try {
+        const { runSecondOpinion } = await import("./crosscheck.js");
+        await runSecondOpinion(App.page.lastResult, opinions);
+      } finally { askOthers.disabled = false; }
     });
   }
 }

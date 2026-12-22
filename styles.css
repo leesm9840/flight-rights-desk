@@ -47,3 +47,15 @@ footer{padding:24px 20px 48px}
 .key-button { background: #0b5d8c; color: #fff; border: 0; border-radius: 10px; padding: 10px 16px; font-weight: 600; font-size: 15px; cursor: pointer; }
 .key-button:hover { background: #094a70; }
 .key-button:focus-visible { outline: 3px solid #f2b705; outline-offset: 2px; }
+
+#second-opinion{margin-top:24px;border-top:1px solid var(--line);padding-top:16px}#second-opinion h3{margin:0 0 4px}
+button.secondary{background:#fff;color:var(--accent);border:2px solid var(--accent)}
+dialog.consent{max-width:560px;width:calc(100% - 32px);border:0;border-radius:16px;padding:20px;box-shadow:0 12px 40px rgba(0,0,0,.25)}
+dialog.consent::backdrop{background:rgba(10,20,30,.45)}dialog.consent h3{margin:0 0 8px}
+.consent-peer{border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin:10px 0}
+.consent-peer pre{margin:6px 0 0;font-size:13px;white-space:pre-wrap;word-break:break-word;background:#eef2f6;border-radius:8px;padding:8px}
+.consent-buttons{display:flex;gap:12px;flex-wrap:wrap;margin:16px 0 0}
+table.opinions{width:100%;border-collapse:collapse;margin:12px 0;font-size:15px}
+table.opinions th,table.opinions td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+table.opinions tr.other td:nth-child(2){color:#b42318;font-weight:700}table.opinions tr.same td:nth-child(2){color:var(--ok);font-weight:700}
+.verdict{font-weight:700;margin:14px 0 4px}.verdict.differ{color:#b42318}.verdict.agree{color:var(--ok)}

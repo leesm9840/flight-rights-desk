@@ -30,7 +30,7 @@
   "peer_policy": {
     "mode": "closed",
     "deny_origins": [],
-    "note": "Local agents and page-local actions only. Other agent sites may call this network; it shares one read, compute_entitlements."
+    "note": "The assistant's network calls no other site. Separately, the page's Second opinion button calls the read-only action bridges of the passenger-rights desks listed in crosscheck.js, with no model, after the visitor agrees on a card that shows what is sent. Other agent sites may call this network; it shares one read, compute_entitlements."
   },
   "agent_mcp": {
     "protocol": "nsdeploy-agent-mcp/v1",
