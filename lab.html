@@ -6,6 +6,7 @@
   <title>Second Opinion Lab — do independent agent sites give the same answer?</title>
   <meta name="description" content="Known-answer questions for independently built agent websites: ask several desks the same question through their public action bridges, with consent and no AI key, and see which answers match the rule text.">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="known-answers" href="known-answers.json" type="application/json">
   <link rel="stylesheet" href="styles.css">
   <script type="module" src="lab.js"></script>
 </head>
@@ -13,7 +14,7 @@
   <header class="top">
     <div class="wrap">
       <p class="brand"><span class="logo" aria-hidden="true">✈</span> Flight Rights Desk</p>
-      <nav aria-label="Sections"><a href="./">Check a flight</a><a href="#flights">Flight desks</a><a href="#food">Allergen desks</a><a href="#use">Use it on your site</a><a href="#limits">Limits</a></nav>
+      <nav aria-label="Sections"><a href="./">Check a flight</a><a href="#flights">Flight desks</a><a href="#food">Allergen desks</a><a href="#cases">Case files</a><a href="#use">Use it on your site</a><a href="#limits">Limits</a></nav>
     </div>
   </header>
 
@@ -43,6 +44,20 @@
       <div id="food-out" aria-live="polite"></div>
     </section>
 
+    <section id="cases" class="wrap card" aria-labelledby="cases-heading">
+      <h2 id="cases-heading">Any desk: run a published case file</h2>
+      <p>The two tests above each needed an adapter written on this site. A case file needs none. It is one JSON file that names a shared read-only action, gives each case's exact arguments, the checks the reply must pass, and the source that settles the answer. A desk can publish one about itself as <code>known-answers.json</code> next to its manifest, and anyone can write one about somebody else's desk.</p>
+      <p>This desk publishes <a href="known-answers.json">its own</a>, so any site can test it the way this page tests others. Run it here, or paste the address of another file.</p>
+      <div class="caserow">
+        <label for="cases-url">Case file address
+          <input id="cases-url" type="text" inputmode="url" autocomplete="off" spellcheck="false" value="known-answers.json">
+        </label>
+        <button type="button" id="run-cases">Load and run</button>
+      </div>
+      <div id="cases-out" aria-live="polite"></div>
+      <p class="fine">Format <code>known-answer-cases/0.1</code>: <a href="https://github.com/leesm9840/flight-rights-desk/blob/main/KNOWN_ANSWERS.md">description</a> · runner <a href="known-answers.js"><code>known-answers.js</code></a> (one file, Apache-2.0) · check a file before publishing with <code>node tools/check-cases.mjs</code>.</p>
+    </section>
+
     <section id="use" class="wrap card" aria-labelledby="use-heading">
       <h2 id="use-heading">Use it on your site</h2>
       <p><a href="second-opinion.js"><code>second-opinion.js</code></a> is one file with no dependency other than the reference runtime's <code>action-transport.js</code>. It shows the consent card, calls each site's shared read through its action bridge, and keeps a log the visitor can download. Apache-2.0.</p>
@@ -57,7 +72,7 @@ const answers = await secondOpinion({
   ],
 });
 // null if the visitor declined, else [{ desk, reply, error, ms }]</code></pre>
-      <p>To be asked by others, share one read-only calculation in your <code>bridge/bridge-actions.js</code> with <code>callerOrigins: ["*"]</code>. To add your desk to this lab, open an issue on <a href="https://github.com/leesm9840/flight-rights-desk">the repository</a>.</p>
+      <p>To be asked by others, share one read-only calculation in your <code>bridge/bridge-actions.js</code> with <code>callerOrigins: ["*"]</code>. To be tested by others, publish a <a href="#cases">case file</a>. To add your desk to the tests above, open an issue on <a href="https://github.com/leesm9840/flight-rights-desk">the repository</a>.</p>
     </section>
 
     <section id="limits" class="wrap card" aria-labelledby="limits-heading">

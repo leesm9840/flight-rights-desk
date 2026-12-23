@@ -7,6 +7,7 @@
 import { App } from "./script.js";
 import { PEERS, buildRequests, readAnswer, governingFinding } from "./crosscheck.js";
 import { consent, askAndLog, el, logLink } from "./second-opinion.js";
+import { validate, deskOf, runCases, describe } from "./known-answers.js";
 
 const EU = "Regulation (EC) No 261/2004";
 
@@ -148,6 +149,64 @@ async function runFood(box, button) {
   button.disabled = false;
 }
 
+const MAX_FILE_BYTES = 300000;
+
+/** Read and check a case file. Only https addresses and this site's own files are read. */
+export async function loadCaseFile(address, here, get = fetch) {
+  let url;
+  try { url = new URL(address.trim(), here); } catch { throw new Error("That is not an address."); }
+  if (url.protocol !== "https:" && url.origin !== new URL(here).origin) throw new Error("Only https addresses can be read.");
+  const res = await get(url, { credentials: "omit" });
+  if (!res.ok) throw new Error(`The file could not be read (${res.status}).`);
+  const body = await res.text();
+  if (body.length > MAX_FILE_BYTES) throw new Error("The file is too large for a case file.");
+  let file;
+  try { file = JSON.parse(body); } catch { throw new Error("The file is not JSON."); }
+  return { url: url.href, file, problems: validate(file) };
+}
+
+/** Run a published case file: no adapter, only what the file says. */
+async function runFile(box, button) {
+  const input = document.querySelector("#cases-url");
+  box.replaceChildren(el("p", "Reading the case file…", "note"));
+  const { url, file, problems } = await loadCaseFile(input.value || "known-answers.json", location.href);
+  if (problems.length) {
+    const list = el("ul", undefined, "error");
+    for (const p of problems.slice(0, 12)) list.append(el("li", p));
+    box.replaceChildren(el("p", "This file does not follow the format, so nothing was sent:", "error"), list);
+    return;
+  }
+  const desk = deskOf(file, url);
+  const n = file.cases.length;
+  const yes = await consent(`Run ${n} cases from this file?`, `This page will send the ${n} cases in the file to the site below, through the read-only action the file names, and check each reply against the file. The arguments come from the file, not from you: no personal data is sent and no AI model is used.`,
+    [{ label: desk.label, host: new URL(desk.base).host, body: `Case file: ${url}\nAction: ${desk.action}\n${n} cases. The first one:\n${JSON.stringify(file.cases[0].args, null, 1)}` }]);
+  if (!yes) { box.replaceChildren(el("p", "Nothing was sent.", "note")); return; }
+  const table = el("table", undefined, "lab");
+  const head = el("tr");
+  for (const h of ["Case", "The file expects", desk.label]) head.append(el("th", h));
+  table.append(head);
+  const title = el("p", `${file.title || "Case file"} · ${new URL(url).host}${file.author ? ` · written by ${file.author}` : ""}${file.updated ? ` · ${file.updated}` : ""}`, "note");
+  box.replaceChildren(title, table);
+  button.disabled = true;
+  const result = await runCases(file, desk, askAndLog, (row) => {
+    const tr = el("tr");
+    const c = row.case;
+    tr.append(el("td", c.say || c.id), el("td", c.expect.map(describe).join("; ")));
+    if (row.mark === "none") tr.append(cell("none", "no answer", row.error));
+    else if (row.mark === "ok") tr.append(cell("ok", "matches"));
+    else tr.append(cell("no", row.failed.map((f) => `${f.check.path || "reply"} was ${JSON.stringify(f.got === undefined ? null : f.got).slice(0, 120)}`).join("; ")));
+    table.append(tr);
+    const cite = el("tr", undefined, "cite"); const ct = el("td", c.source); ct.colSpan = 3; cite.append(ct); table.append(cite);
+  });
+  const tr = el("tr", undefined, "score");
+  tr.append(el("th", "Matches the file"), el("td", ""), el("td", `${result.ok} of ${result.answered} answered${result.asked > result.answered ? `, ${result.asked - result.answered} unanswered` : ""}`));
+  table.append(tr);
+  const foot = el("p", "The cases and the expected answers are the file author's. A match means the desk agrees with the file, and the source next to each case says why the file expects it. ", "note");
+  foot.append(logLink());
+  box.append(foot);
+  button.disabled = false;
+}
+
 if (typeof document !== "undefined") {
   const wire = (buttonId, boxId, run) => {
     const b = document.querySelector(buttonId), box = document.querySelector(boxId);
@@ -155,6 +214,7 @@ if (typeof document !== "undefined") {
   };
   wire("#run-flights", "#flights-out", runFlights);
   wire("#run-food", "#food-out", runFood);
+  wire("#run-cases", "#cases-out", runFile);
   const fl = document.querySelector("#flight-count"), fo = document.querySelector("#food-count");
   if (fl) fl.textContent = String(FLIGHT_CASES.length);
   if (fo) fo.textContent = String(FOOD_CASES.length);

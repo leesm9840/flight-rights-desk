@@ -1,0 +1,376 @@
+{
+ "format": "known-answer-cases/0.1",
+ "title": "EU261 and UK261 compensation: cases the rule text settles",
+ "field": "air-passenger-rights",
+ "desk": {
+  "label": "Flight Rights Desk",
+  "action": "compute_entitlements"
+ },
+ "author": "Seungmin Lee",
+ "updated": "2026-12-23",
+ "note": "No base is given, so these cases are about the desk that hosts this file. Amounts are per passenger.",
+ "cases": [
+  {
+   "id": "paris-to-madrid-3-h-00-late",
+   "say": "Paris to Madrid, 3 h 00 late",
+   "args": {
+    "origin": "CDG",
+    "destination": "MAD",
+    "carrier": "AF",
+    "event": "delay",
+    "arrival_delay_min": 180
+   },
+   "expect": [
+    {
+     "path": "/ok",
+     "equals": true
+    },
+    {
+     "path": "/findings",
+     "some": {
+      "regime": "EU261",
+      "outcome": "compensation",
+      "amount": 250,
+      "currency": "EUR"
+     }
+    }
+   ],
+   "source": "Regulation (EC) No 261/2004 Art. 7(1)(a); CJEU Sturgeon C-402/07 (3 hours or more)"
+  },
+  {
+   "id": "paris-to-madrid-2-h-59-late",
+   "say": "Paris to Madrid, 2 h 59 late",
+   "args": {
+    "origin": "CDG",
+    "destination": "MAD",
+    "carrier": "AF",
+    "event": "delay",
+    "arrival_delay_min": 179
+   },
+   "expect": [
+    {
+     "path": "/ok",
+     "equals": true
+    },
+    {
+     "path": "/findings",
+     "none": {
+      "outcome": "compensation"
+     }
+    }
+   ],
+   "source": "CJEU Sturgeon C-402/07: under 3 hours gives no compensation"
+  },
+  {
+   "id": "amsterdam-to-athens-4-h-late",
+   "say": "Amsterdam to Athens, 4 h late",
+   "args": {
+    "origin": "AMS",
+    "destination": "ATH",
+    "carrier": "KL",
+    "event": "delay",
+    "arrival_delay_min": 240
+   },
+   "expect": [
+    {
+     "path": "/ok",
+     "equals": true
+    },
+    {
+     "path": "/findings",
+     "some": {
+      "regime": "EU261",
+      "outcome": "compensation",
+      "amount": 400,
+      "currency": "EUR"
+     }
+    }
+   ],
+   "source": "Regulation (EC) No 261/2004 Art. 7(1)(b): intra-EU flight over 1,500 km"
+  },
+  {
+   "id": "frankfurt-to-new-york-5-h-late",
+   "say": "Frankfurt to New York, 5 h late",
+   "args": {
+    "origin": "FRA",
+    "destination": "JFK",
+    "carrier": "LH",
+    "event": "delay",
+    "arrival_delay_min": 300
+   },
+   "expect": [
+    {
+     "path": "/ok",
+     "equals": true
+    },
+    {
+     "path": "/findings",
+     "some": {
+      "regime": "EU261",
+      "outcome": "compensation",
+      "amount": 600,
+      "currency": "EUR"
+     }
+    }
+   ],
+   "source": "Regulation (EC) No 261/2004 Art. 7(1)(c)"
+  },
+  {
+   "id": "frankfurt-to-new-york-3-h-30-late",
+   "say": "Frankfurt to New York, 3 h 30 late",
+   "args": {
+    "origin": "FRA",
+    "destination": "JFK",
+    "carrier": "LH",
+    "event": "delay",
+    "arrival_delay_min": 210
+   },
+   "expect": [
+    {
+     "path": "/ok",
+     "equals": true
+    },
+    {
+     "path": "/findings",
+     "some": {
+      "regime": "EU261",
+      "outcome": "compensation",
+      "amount": 300,
+      "currency": "EUR"
+     }
+    }
+   ],
+   "source": "Regulation (EC) No 261/2004 Art. 7(2)(c), as applied to delays in Sturgeon, para 63: halved under 4 hours"
+  },
+  {
+   "id": "frankfurt-to-new-york-5-h-late-severe-weather",
+   "say": "Frankfurt to New York, 5 h late, severe weather",
+   "args": {
+    "origin": "FRA",
+    "destination": "JFK",
+    "carrier": "LH",
+    "event": "delay",
+    "arrival_delay_min": 300,
+    "extraordinary": true
+   },
+   "expect": [
+    {
+     "path": "/ok",
+     "equals": true
+    },
+    {
+     "path": "/findings",
+     "none": {
+      "outcome": "compensation"
+     }
+    }
+   ],
+   "source": "Regulation (EC) No 261/2004 Art. 5(3): extraordinary circumstances"
+  },
+  {
+   "id": "paris-to-madrid-cancelled-told-15-days-before",
+   "say": "Paris to Madrid cancelled, told 15 days before",
+   "args": {
+    "origin": "CDG",
+    "destination": "MAD",
+    "carrier": "AF",
+    "event": "cancellation",
+    "notice_days": 15
+   },
+   "expect": [
+    {
+     "path": "/ok",
+     "equals": true
+    },
+    {
+     "path": "/findings",
+     "none": {
+      "outcome": "compensation"
+     }
+    }
+   ],
+   "source": "Regulation (EC) No 261/2004 Art. 5(1)(c)(i): at least two weeks' notice"
+  },
+  {
+   "id": "paris-to-madrid-cancelled-told-3-days-before-no-re-routing",
+   "say": "Paris to Madrid cancelled, told 3 days before, no re-routing",
+   "args": {
+    "origin": "CDG",
+    "destination": "MAD",
+    "carrier": "AF",
+    "event": "cancellation",
+    "notice_days": 3
+   },
+   "expect": [
+    {
+     "path": "/ok",
+     "equals": true
+    },
+    {
+     "path": "/findings",
+     "some": {
+      "regime": "EU261",
+      "outcome": "compensation",
+      "amount": 250,
+      "currency": "EUR"
+     }
+    }
+   ],
+   "source": "Regulation (EC) No 261/2004 Art. 5(1)(c) and Art. 7(1)(a)"
+  },
+  {
+   "id": "paris-to-madrid-denied-boarding",
+   "say": "Paris to Madrid, denied boarding",
+   "args": {
+    "origin": "CDG",
+    "destination": "MAD",
+    "carrier": "AF",
+    "event": "denied_boarding"
+   },
+   "expect": [
+    {
+     "path": "/ok",
+     "equals": true
+    },
+    {
+     "path": "/findings",
+     "some": {
+      "regime": "EU261",
+      "outcome": "compensation",
+      "amount": 250,
+      "currency": "EUR"
+     }
+    }
+   ],
+   "source": "Regulation (EC) No 261/2004 Art. 4(3) and Art. 7(1)(a)"
+  },
+  {
+   "id": "london-to-new-york-on-a-uk-airline-5-h-late",
+   "say": "London to New York on a UK airline, 5 h late",
+   "args": {
+    "origin": "LHR",
+    "destination": "JFK",
+    "carrier": "BA",
+    "event": "delay",
+    "arrival_delay_min": 300
+   },
+   "expect": [
+    {
+     "path": "/ok",
+     "equals": true
+    },
+    {
+     "path": "/findings",
+     "some": {
+      "regime": "UK261",
+      "outcome": "compensation",
+      "amount": 520,
+      "currency": "GBP"
+     }
+    }
+   ],
+   "source": "UK261 (retained Regulation 261/2004 as amended by SI 2019/278): £520 over 3,500 km"
+  },
+  {
+   "id": "paris-to-madrid-cancelled-5-days-before-re-routed-arrived-1-h-30-late",
+   "say": "Paris to Madrid cancelled 5 days before; re-routed, arrived 1 h 30 late",
+   "args": {
+    "origin": "CDG",
+    "destination": "MAD",
+    "carrier": "AF",
+    "event": "cancellation",
+    "notice_days": 5,
+    "rerouted": true,
+    "arrival_delay_min": 90
+   },
+   "expect": [
+    {
+     "path": "/ok",
+     "equals": true
+    },
+    {
+     "path": "/findings",
+     "none": {
+      "outcome": "compensation"
+     }
+    }
+   ],
+   "source": "Regulation (EC) No 261/2004 Art. 5(1)(c)(iii): no compensation when the new flight leaves no more than 1 h early and arrives less than 2 h late"
+  },
+  {
+   "id": "frankfurt-to-lisbon-cancelled-10-days-before-re-routed-arrived-3-h-late",
+   "say": "Frankfurt to Lisbon cancelled 10 days before; re-routed, arrived 3 h late",
+   "args": {
+    "origin": "FRA",
+    "destination": "LIS",
+    "carrier": "LH",
+    "event": "cancellation",
+    "notice_days": 10,
+    "rerouted": true,
+    "arrival_delay_min": 180
+   },
+   "expect": [
+    {
+     "path": "/ok",
+     "equals": true
+    },
+    {
+     "path": "/findings",
+     "none": {
+      "outcome": "compensation"
+     }
+    }
+   ],
+   "source": "Regulation (EC) No 261/2004 Art. 5(1)(c)(ii): no compensation when the new flight leaves no more than 2 h early and arrives less than 4 h late"
+  },
+  {
+   "id": "paris-to-reunion-5-h-late",
+   "say": "Paris to Réunion, 5 h late",
+   "args": {
+    "origin": "CDG",
+    "destination": "RUN",
+    "carrier": "AF",
+    "event": "delay",
+    "arrival_delay_min": 300
+   },
+   "expect": [
+    {
+     "path": "/ok",
+     "equals": true
+    },
+    {
+     "path": "/findings",
+     "some": {
+      "regime": "EU261",
+      "outcome": "compensation",
+      "amount": 400,
+      "currency": "EUR"
+     }
+    }
+   ],
+   "source": "Regulation (EC) No 261/2004 Art. 7(1)(b): Réunion is EU territory (Art. 355 TFEU), so this is an intra-EU flight. This page's own engine got this wrong until 22 Dec 2026."
+  },
+  {
+   "id": "declines-an-airport-it-does-not-know",
+   "say": "Frankfurt to an airport code this desk does not know",
+   "args": {
+    "origin": "FRA",
+    "destination": "QQQ",
+    "carrier": "LH",
+    "event": "delay",
+    "arrival_delay_min": 300
+   },
+   "expect": [
+    {
+     "path": "/ok",
+     "equals": false
+    },
+    {
+     "path": "/reason",
+     "includes": "unknown airport"
+    }
+   ],
+   "source": "This desk's airport table (data/airports.json, from OurAirports) has no code QQQ. Without both airports there is no distance, and Art. 7(1) sets the amount by distance, so the right answer is to decline, not to guess."
+  }
+ ]
+}
