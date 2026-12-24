@@ -65,3 +65,19 @@ test("Paris to Reunion is an intra-EU flight: 400 EUR, not 600 (Art. 7(1)(b))", 
   const eu = r.findings.find((f) => f.regime === "EU261");
   assert.equal(eu.amount, 400);
 });
+
+test("today is the visitor's own date, wherever the browser is", () => {
+  const zone = process.env.TZ, p = (n) => String(n).padStart(2, "0");
+  try {
+    // Same clock time, one date apart: at every moment exactly one of the two is on another date than UTC.
+    for (const tz of ["Pacific/Kiritimati", "Pacific/Honolulu"]) {
+      process.env.TZ = tz;
+      const now = new Date(), state = page.getState();
+      const local = `${now.getFullYear()}-${p(now.getMonth() + 1)}-${p(now.getDate())}`;
+      assert.equal(state.today, local, tz);
+      assert.equal(new Date(`${state.today_text} UTC`).toISOString().slice(0, 10), local, tz);
+    }
+  } finally {
+    if (zone === undefined) delete process.env.TZ; else process.env.TZ = zone;
+  }
+});

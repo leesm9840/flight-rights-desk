@@ -38,7 +38,7 @@ So on this site the model only does what it is good at — turning "my Lufthansa
 - `tests/known-answers.test.mjs` checks the case-file format, each kind of check, and that this desk's published file is the generated one and passes on this desk's own engine when asked the way the bridge asks.
 
 ```shell
-node --test "tests/*.test.mjs"     # 35 tests
+node --test "tests/*.test.mjs"     # 36 tests
 node <agentic-web>/skills/agentify-website/scripts/build_network.mjs flight_rights_desk.hocon --manifest agent-manifest.json --check
 node <agentic-web>/skills/agentify-website/scripts/serve_site.mjs . --port 8080
 ```

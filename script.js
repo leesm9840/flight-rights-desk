@@ -71,12 +71,14 @@ export class Page {
   /** Plain JSON copy of what the page shows. */
   getState() {
     const now = new Date();
-    const iso = now.toISOString().slice(0, 10);
+    // The visitor's own calendar date. UTC would still say yesterday in Seoul until 09:00
+    // and already say tomorrow in New York every evening.
+    const today = new Date(Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()));
     return {
       site: "Flight Rights Desk",
       engine_version: ENGINE_VERSION,
-      today: iso,
-      today_text: now.toUTCString().slice(0, 16),
+      today: today.toISOString().slice(0, 10),
+      today_text: today.toUTCString().slice(0, 16),
       events: EVENTS.slice(),
       eu_2026_2202_applies_from: EU2026_2202_APPLIES,
       coverage: JSON.parse(JSON.stringify(COVERAGE)),
